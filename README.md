@@ -90,10 +90,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
+Oben in der App steht die Version, z. B. `v5.1.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: ba4d57fac36b6012102aed4ad654e6b9368dd18aba8e437d528b9afe20d4e711
+SHA256: 2e7f0f6e7557167a9e6452d5105cfa9c7c66a0d049919afa18ef9f42a83289a0
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. `npm test` braucht das vollständige Chromium, `headless_shell` reicht nicht (siehe „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 24.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.

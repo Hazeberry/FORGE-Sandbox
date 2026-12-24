@@ -94,6 +94,30 @@
       "pass": true
     },
     {
+      "name": "Build id matches the page content",
+      "pass": true
+    },
+    {
+      "name": "Version and build are shown",
+      "pass": true
+    },
+    {
+      "name": "Help shows version and build",
+      "pass": true
+    },
+    {
+      "name": "Phone shows the version in view editor",
+      "pass": true
+    },
+    {
+      "name": "Phone shows the version in view preview",
+      "pass": true
+    },
+    {
+      "name": "Phone shows the version in view all",
+      "pass": true
+    },
+    {
       "name": "Static mode says that JavaScript is off",
       "pass": true
     },
