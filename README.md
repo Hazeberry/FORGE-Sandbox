@@ -1,20 +1,20 @@
 # FORGE 5 – lokaler Code-Arbeitsraum
 
-Ein Editor mit Live-Vorschau für **eigenen** HTML-, CSS- und JavaScript-Code. Alles steckt in einer einzigen Datei (`index.html`, ca. 537 KB, CodeMirror 6 eingebettet). Es gibt keinen Server, keinen API-Key und kein CDN. Gespeichert wird nur im Browser.
+Ein Editor mit Live-Vorschau für **eigenen** HTML-, CSS- und JavaScript-Code. Alles steckt in einer einzigen Datei (`index.html`, ca. 539 KB, CodeMirror 6 eingebettet). Es gibt keinen Server, keinen API-Key und kein CDN. Gespeichert wird nur im Browser.
 
 Live: https://hazeberry.github.io/FORGE-Sandbox/
 
-> **Kurz und ehrlich:** FORGE ist ein Arbeitsraum für Code, dem du vertraust. Es ist **keine** Sicherheitsumgebung für fremden oder bösartigen Code. Es gibt zwei bekannte Wege, auf denen Code aus der Vorschau trotz Sperren Daten ins Netz schicken kann (siehe „Bekannte Grenzen“). Wer unbekannten Code prüfen will, braucht eine VM oder einen eigenen Browser ohne Netzwerk.
+> **Kurz und ehrlich:** FORGE ist ein Arbeitsraum für Code, dem du vertraust. Es ist **keine** Sicherheitsumgebung für fremden oder bösartigen Code. Im Modus „HTML + JavaScript“ gibt es mehrere bekannte Wege, auf denen Code trotz Sperren Daten ins Netz schicken kann (siehe „Bekannte Grenzen“). Wer unbekannten Code prüfen will, braucht eine VM oder einen eigenen Browser ohne Netzwerk.
 
 ## Betriebsarten
 
 | Modus | Wofür | Was gesperrt ist | Was trotzdem möglich ist |
 |---|---|---|---|
-| **HTML ohne JavaScript** (Standard) | HTML/CSS ansehen | Skripte, Event-Handler, Formulare, Popups | `<link rel="prerender">` löst einen Netzwerk-Request aus |
+| **HTML ohne JavaScript** (Standard) | HTML/CSS ansehen | Skripte, Event-Handler, Formulare, Popups, eingebettete Rahmen, `<link>` | Ein Klick auf einen externen Link baut eine Verbindung zum Ziel auf, bevor er blockiert wird |
 | **JavaScript im Worker** | Berechnungen, Konsolentests | DOM, Speicher, Netzwerk (fetch, XHR, WebSocket, WebRTC) | Rechenlast; nach 5 s wird der Lauf beendet |
-| **HTML + JavaScript** | eigene interaktive Seiten | externe Ressourcen, fetch, eval, Zugriff auf Editor und Speicher | WebRTC und `prerender` erreichen das Netz; eine Endlosschleife kann den Tab blockieren |
+| **HTML + JavaScript** | eigene interaktive Seiten | externe Ressourcen, fetch, eval, Zugriff auf Editor und Speicher | WebRTC, `prerender`, iframes und Navigation erreichen das Netz; eine Endlosschleife kann den Tab blockieren |
 
-Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus verlangt eine ausdrückliche Bestätigung; sie gilt nur für den aktuellen Inhalt und wird nach „Öffnen“, nach dem Wiederherstellen aus dem Verlauf und nach einem Moduswechsel erneut abgefragt. Ein Moduswechsel stoppt den laufenden Code.
+Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus verlangt eine ausdrückliche Bestätigung; sie wird nach „Öffnen“, nach dem Wiederherstellen aus dem Verlauf und nach einem Moduswechsel erneut abgefragt. **Bearbeiten und Einfügen setzen sie nicht zurück:** Wer im DOM-Modus fremden Code einfügt und startet, führt ihn ohne neue Rückfrage aus. Ein Moduswechsel stoppt den laufenden Code.
 
 ## Statusanzeige
 
@@ -32,14 +32,18 @@ Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus ve
 
 ## Bekannte Grenzen
 
-Diese Punkte wurden am 01.11.2026 in Headless-Chromium 153.0.8010.12 nachgestellt.
+Die Netzwerk-Punkte wurden am 24.12.2026 im vollständigen Chromium 159 gemessen, die übrigen am 01.11.2026 in Headless-Chromium 153.0.8010.12, soweit nicht anders angegeben.
 
 **Netzwerk**
-- **`<link rel="prerender">` umgeht die CSP.** Das betrifft den statischen Modus und den DOM-Modus. Im statischen Modus kann HTML beim Ansehen einen Request auslösen (z. B. die IP-Adresse verraten). Im DOM-Modus kann ein Skript Daten in die URL packen. Das Ziel bekam im Test den Request samt Parametern.
-- **WebRTC funktioniert im DOM-Modus.** Ein `RTCPeerConnection` mit STUN-Server sendet UDP-Pakete an einen frei wählbaren Host. Ob sich darüber Daten über den Hostnamen (DNS) ausleiten lassen, wurde nicht vorgeführt; es liegt nahe.
-- **Dicht waren in meinen Tests:** Bilder, Stylesheets, `@import`/`url()`/`@font-face`, iframes, Skripte, fetch, WebSocket, EventSource, dynamischer Import, externe Worker, `importScripts`, XHR im Worker, Formulare, `a[ping]`, Meta-Refresh, Navigation, `window.open`, video/audio/object/embed, preconnect, dns-prefetch, prefetch, preload, modulepreload und speculationrules. `sendBeacon` meldet „true“, es kam aber nichts an.
-- Die `prerender`-Lücke zeigt sich nur im vollständigen Chromium. Playwrights abgespeckte `headless_shell` kennt kein Prerendering; ein „dicht“ dort sagt nichts über echte Browser aus. Am 24.12.2026 im vollständigen Chromium 159 erneut nachgewiesen.
-- `security-test.mjs` beobachtet nur HTTPS-Anfragen über Playwright-Routing und hat keine Pass/Fail-Bedingung. Die Netzwerk-Grenzen prüft stattdessen `known-limits.mjs` gegen lokale HTTP- und UDP-Lauscher: Kanäle, die dicht sein müssen, lassen den Test bei einem Treffer fehlschlagen. Die oben genannten Lücken werden nur gemeldet.
+- **Offen im DOM-Modus** (Code mit JavaScript kann so Daten hinausschicken):
+  - `<link rel="prerender">` umgeht die CSP. Das Ziel bekommt die vollständige Anfrage samt Parametern.
+  - WebRTC sendet UDP-Pakete an einen frei wählbaren Host und fragt dessen Namen per DNS ab. Daten im Hostnamen verlassen so den Rechner.
+  - Gesperrte iframes und Navigationen (`location.href`, angeklickte Links): Die CSP verhindert die HTTP-Anfrage. Chromium hat den Hostnamen dann aber schon per DNS abgefragt und eine TCP-Verbindung aufgebaut. Auch darüber lassen sich Daten im Hostnamen hinausschicken.
+- **Im statischen Modus** war ohne Klick kein Weg nach draußen messbar, weder per HTTP noch per TCP oder DNS. Die CSP allein reicht dafür nicht; deshalb entfernt FORGE hier `<link>`, `<frame>` und den Inhalt jedes `<iframe>`, bevor die Vorschau entsteht. Eingebettete Rahmen bleiben also leer, auch solche mit `srcdoc`. Offen bleibt der Klick auf einen externen Link: DNS und TCP zum Ziel, aber keine HTTP-Anfrage.
+- **Dicht mit Gegenprobe:** Bilder, Stylesheets, `@import`/`url()`/`@font-face`, object/embed, video/audio, Meta-Refresh, prefetch/preload/modulepreload, Skripte, fetch, XHR, sendBeacon, WebSocket, EventSource, dynamischer Import, Formulare und `window.open`; im Worker fetch, XHR und `importScripts`. Gegenprobe heißt: Ohne Sperren kommt dieselbe Probe an.
+- **Nicht nachweisbar:** `preconnect`, `dns-prefetch`, speculationrules und Worker mit fremder URL. Hier kam auch ohne Sperren nichts an, der Test beweist also nichts.
+- Alle Netzwerk-Tests brauchen das vollständige Chromium. Playwrights abgespeckte `headless_shell` kennt kein Prerendering; ein „dicht“ dort sagt nichts über echte Browser aus.
+- `known-limits.mjs` misst HTTP, TCP, UDP und DNS gegen lokale Lauscher und das Chromium-Netzlog, jeweils mit einer Kontrolle ohne Sperren. Ein Treffer, der hier nicht als offen steht, lässt den Test fehlschlagen. `security-test.mjs` beobachtet nur HTTPS-Anfragen über Playwright-Routing und hat keine Pass/Fail-Bedingung.
 
 **Stabilität**
 - Eine Endlosschleife im DOM-Modus kann den ganzen Tab blockieren. Das hängt vom Browser ab: Im vollständigen Desktop-Chromium (gemessen am 24.12.2026) lief die Vorschau in einem eigenen Prozess, der Editor blieb bedienbar und „Stop“ griff sofort. Ohne diese Site-Isolation hing der ganze Tab, etwa in Playwrights `headless_shell`; dann helfen weder „Stop“ noch die Statusanzeige. Handys und andere Browser sind nicht getestet.
@@ -53,6 +57,8 @@ Diese Punkte wurden am 01.11.2026 in Headless-Chromium 153.0.8010.12 nachgestell
 
 **Speicher**
 - Dokument und Verlauf liegen unverschlüsselt in `localStorage` (Schlüssel `forge5-document`, `forge5-history`): bis 1 Mio. Zeichen pro Dokument, bis 20 Schnappschüsse, insgesamt ca. 3 Mio. Zeichen.
+- Beim Tippen entsteht höchstens ein Schnappschuss pro Minute. Sind es mehr als 20, wird ausgedünnt: jüngere Stände bleiben dichter, ältere weiter auseinander. Vor einem Überschreiben gesicherte Stände (im Verlauf „gesichert“) gehen zuletzt. „Verlauf leeren“ löscht alle Schnappschüsse, nicht das Dokument.
+- Ist der Browserspeicher voll, verlangt „Öffnen“ einen Export des aktuellen Stands und geht danach.
 - Sind mehrere Tabs offen, gewinnt der Tab, in dem zuletzt geändert wurde. Ein Tab ohne eigene Änderung schreibt nichts. Überschreibt ein Tab einen fremden Stand, landet dieser vorher im Verlauf.
 - **Auf GitHub Pages teilt sich FORGE die Origin `hazeberry.github.io` mit allen anderen Seiten desselben Kontos.** Diese Seiten können den gespeicherten Code lesen. Bei eigener (Sub-)Domain wäre das getrennt.
 - Bei voller Browserablage erscheint eine Fehlermeldung. Der Export ist die zusätzliche Sicherung.
@@ -68,7 +74,7 @@ Diese Punkte wurden am 01.11.2026 in Headless-Chromium 153.0.8010.12 nachgestell
 |---|---|
 | Eigener Code, eigene Seiten | Alle Modi sind in Ordnung. |
 | Fremder Code ohne DOM | Nur der Worker-Modus. |
-| Fremdes HTML ansehen | Besser in einem separaten Browser ohne Netz; der statische Modus kann über `prerender` einen Request auslösen. |
+| Fremdes HTML ansehen | Statischer Modus, ohne Links anzuklicken. Gemessen ist das nur in Chromium; wer sicher gehen will, nimmt einen Browser ohne Netz. |
 | Fremdes HTML mit JavaScript, Schadcode, vertrauliche Daten | **Nicht in FORGE.** VM oder isolierter Browser ohne Netzwerk verwenden. |
 
 Keine Zugangsdaten, Schlüssel oder vertraulichen Inhalte in den Editor einfügen, wenn du unsicher bist, welcher Code später läuft.
@@ -91,12 +97,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
-Oben in der App steht die Version, z. B. `v5.1.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+Oben in der App steht die Version, z. B. `v5.2.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
 
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: 2e7f0f6e7557167a9e6452d5105cfa9c7c66a0d049919afa18ef9f42a83289a0
+SHA256: e57905b17f7d1eb60f5c2b10378372b5309b2ab67410133feffa43d1efc24587
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Alle Tests brauchen das vollständige Chromium, `headless_shell` reicht nicht (siehe „Netzwerk“ und „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 24.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.
