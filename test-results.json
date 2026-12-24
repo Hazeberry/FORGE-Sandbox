@@ -226,6 +226,54 @@
       "pass": true
     },
     {
+      "name": "Scanner stays fast on hostile input (7 ms: <style> + /**/)",
+      "pass": true
+    },
+    {
+      "name": "Static mode neutralises frames and links",
+      "pass": true
+    },
+    {
+      "name": "Static page still renders around removed tags",
+      "pass": true
+    },
+    {
+      "name": "Leading \"use strict\" works in the worker",
+      "pass": true
+    },
+    {
+      "name": "Without the directive the worker stays sloppy",
+      "pass": true
+    },
+    {
+      "name": "Embedded data: audio is allowed",
+      "pass": true
+    },
+    {
+      "name": "History spans the whole session and keeps recent steps (20 Einträge, 270 min, 6 aus den letzten 8 min)",
+      "pass": true
+    },
+    {
+      "name": "Rescued version survives a long session",
+      "pass": true
+    },
+    {
+      "name": "Full storage: opening is refused before an export",
+      "pass": true
+    },
+    {
+      "name": "Full storage: opening works after the export",
+      "pass": true
+    },
+    {
+      "name": "Clearing the history asks first",
+      "pass": true
+    },
+    {
+      "name": "History can be cleared, the document stays",
+      "pass": true
+    },
+    {
       "name": "Syntax colours reach WCAG AA",
       "pass": true
     },
