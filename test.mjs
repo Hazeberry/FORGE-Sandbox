@@ -1,4 +1,4 @@
-import {chromium} from 'playwright';import http from 'node:http';import fs from 'node:fs';
+import {chromium} from 'playwright';import http from 'node:http';import fs from 'node:fs';import {createHash} from 'node:crypto';
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end(fs.readFileSync('dist/FORGE-5.html'))}).listen(0,'127.0.0.1');await new Promise(r=>server.on('listening',r));
 
 // Vollständiges Chromium statt Playwrights headless_shell: Nur dort läuft die Vorschau wie in echten Desktop-Browsern in einem eigenen Prozess.
@@ -29,6 +29,13 @@ check('Mobile split view keeps a usable preview',(await box('#previewHost')).hei
 check('Mobile start text stays inside the preview',await page.evaluate(()=>{const c=document.querySelector('#console').getBoundingClientRect(),e=document.elementFromPoint(c.left+40,c.top+60);return !!e?.closest('#console')&&getComputedStyle(document.querySelector('#previewHost')).overflowY!=='visible'}));
 await page.selectOption('#view','editor');await page.click('#run');check('Mobile start switches to the preview',await page.locator('#rightPane').isVisible()&&await page.locator('#preview').isVisible());
 await page.setViewportSize({width:1440,height:960});await page.selectOption('#view','all',{force:true}).catch(()=>{});
+
+// Versionsanzeige: Nummer aus package.json, Kennung aus dem Inhalt der ausgelieferten Seite nachgerechnet, in jeder Ansicht sichtbar
+{const {version}=JSON.parse(fs.readFileSync('package.json','utf8')),built=fs.readFileSync('dist/FORGE-5.html','utf8'),id=built.match(/Build ([0-9a-f]{7})/)?.[1]??'fehlt';
+check('Build id matches the page content',createHash('sha256').update(built.replaceAll('Build '+id,'Build __BUILD__')).digest('hex').startsWith(id));
+check('Version and build are shown',await page.locator('#version').innerText()===`v${version} · Build ${id}`);await page.click('#help');check('Help shows version and build',await page.locator('#versionFull').innerText()===`Version ${version} · Build ${id}`&&await page.locator('#versionFull').isVisible());await page.click('#helpClose');
+await page.setViewportSize({width:360,height:700});for(const v of ['editor','preview','all']){await page.selectOption('#view',v);check('Phone shows the version in view '+v,await page.locator('#version').isVisible()&&await page.locator('#version').innerText()==='v'+version&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('header').scrollWidth<=innerWidth))}
+await page.setViewportSize({width:1440,height:960})}
 
 // Statusanzeige
 const state=()=>page.locator('#state').innerText(),kind=()=>page.locator('#state').getAttribute('data-kind'),until=async(re,ms=4000)=>{try{await page.waitForFunction(([s,f])=>new RegExp(s,f).test(document.querySelector('#state').innerText),[re.source,re.flags],{timeout:ms});return true}catch{return false}};
