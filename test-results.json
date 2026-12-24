@@ -1,5 +1,5 @@
 {
-  "chromium": "153.0.8010.0",
+  "chromium": "159.0.8154.112",
   "results": [
     {
       "name": "No automatic execution",
@@ -79,6 +79,130 @@
     },
     {
       "name": "Mobile no document overflow",
+      "pass": true
+    },
+    {
+      "name": "Mobile split view keeps a usable preview",
+      "pass": true
+    },
+    {
+      "name": "Mobile start text stays inside the preview",
+      "pass": true
+    },
+    {
+      "name": "Mobile start switches to the preview",
+      "pass": true
+    },
+    {
+      "name": "Static mode says that JavaScript is off",
+      "pass": true
+    },
+    {
+      "name": "Static mode counts blocked resources",
+      "pass": true
+    },
+    {
+      "name": "Plain page has no warning",
+      "pass": true
+    },
+    {
+      "name": "Blocked outside link is explained",
+      "pass": true
+    },
+    {
+      "name": "DOM mode counts blocked resources once",
+      "pass": true
+    },
+    {
+      "name": "Blocked dialogs are visible",
+      "pass": true
+    },
+    {
+      "name": "Status pings are hidden from user code",
+      "pass": true
+    },
+    {
+      "name": "DOM error reaches the status",
+      "pass": true
+    },
+    {
+      "name": "Dropped messages are reported",
+      "pass": true
+    },
+    {
+      "name": "Responsive page is not reported as hanging",
+      "pass": true
+    },
+    {
+      "name": "Endless DOM loop is reported",
+      "pass": true
+    },
+    {
+      "name": "Hanging preview can be stopped",
+      "pass": true
+    },
+    {
+      "name": "Finished worker says so",
+      "pass": true
+    },
+    {
+      "name": "Finished worker ends without a warning",
+      "pass": true
+    },
+    {
+      "name": "Worker with pending timers keeps running",
+      "pass": true
+    },
+    {
+      "name": "Worker finishes after its last timer",
+      "pass": true
+    },
+    {
+      "name": "Worker promise rejection is shown",
+      "pass": true
+    },
+    {
+      "name": "Worker syntax error is shown",
+      "pass": true
+    },
+    {
+      "name": "Opening a file gives feedback",
+      "pass": true
+    },
+    {
+      "name": "Opening a file removes the old preview",
+      "pass": true
+    },
+    {
+      "name": "Opening a file resets the DOM permission",
+      "pass": true
+    },
+    {
+      "name": "A .js file selects worker mode",
+      "pass": true
+    },
+    {
+      "name": "Opened .js file runs",
+      "pass": true
+    },
+    {
+      "name": "Oversized file is refused visibly",
+      "pass": true
+    },
+    {
+      "name": "Other tab is told about the change",
+      "pass": true
+    },
+    {
+      "name": "Closing an old tab keeps the newer document",
+      "pass": true
+    },
+    {
+      "name": "Conflicting edit keeps the other version in history",
+      "pass": true
+    },
+    {
+      "name": "Syntax colours reach WCAG AA",
       "pass": true
     },
     {

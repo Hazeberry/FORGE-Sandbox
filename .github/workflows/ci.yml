@@ -38,7 +38,7 @@ jobs:
       - name: Chromium installieren
         run: npx playwright install --with-deps chromium
 
-      - name: Funktions- und Isolationstests (21 Prüfungen)
+      - name: Funktions-, Isolations- und Bedientests
         run: npm test
 
       - name: Ergänzende Sicherheitsbeobachtungen
