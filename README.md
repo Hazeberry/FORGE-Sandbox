@@ -41,7 +41,7 @@ Diese Punkte wurden am 01.11.2026 in Headless-Chromium 153.0.8010.12 nachgestell
 - `security-test.mjs` beobachtet nur HTTPS-Anfragen über Playwright-Routing und hat keine Pass/Fail-Bedingung. Die Netzwerk-Grenzen prüft stattdessen `known-limits.mjs` gegen lokale HTTP- und UDP-Lauscher: Kanäle, die dicht sein müssen, lassen den Test bei einem Treffer fehlschlagen. Die oben genannten Lücken werden nur gemeldet.
 
 **Stabilität**
-- Eine Endlosschleife im DOM-Modus kann den ganzen Tab blockieren. Das hängt vom Browser ab: In Desktop-Chromium (Headless, 24.12.2026) lief die Vorschau in einem eigenen Prozess, der Editor blieb bedienbar und „Stop“ griff sofort. Mit abgeschalteter Site-Isolation hing der ganze Tab, dann helfen weder „Stop“ noch die Statusanzeige.
+- Eine Endlosschleife im DOM-Modus kann den ganzen Tab blockieren. Das hängt vom Browser ab: Im vollständigen Desktop-Chromium (gemessen am 24.12.2026) lief die Vorschau in einem eigenen Prozess, der Editor blieb bedienbar und „Stop“ griff sofort. Ohne diese Site-Isolation hing der ganze Tab, etwa in Playwrights `headless_shell`; dann helfen weder „Stop“ noch die Statusanzeige. Handys und andere Browser sind nicht getestet.
 - Der Worker hat ein festes Zeitlimit von 5 Sekunden (Wanduhr), aber keine Speicherobergrenze. Das Limit beendet auch Skripte mit längeren Timern.
 - Die Konsole ist vom Nutzercode beeinflussbar und kein Prüfprotokoll. Die Ausgabe ist auf 50 Nachrichten pro Sekunde, 4.000 Zeichen pro Nachricht und 200 sichtbare Zeilen begrenzt; ausgelassene Nachrichten werden gezählt und gemeldet. Dasselbe gilt für die Statusanzeige: Code in der Vorschau kann sie fälschen.
 
@@ -96,7 +96,7 @@ npm run test:limits     # Netzwerk-Grenzen, siehe oben
 SHA256: ba4d57fac36b6012102aed4ad654e6b9368dd18aba8e437d528b9afe20d4e711
 ```
 
-Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 24.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.
+Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. `npm test` braucht das vollständige Chromium, `headless_shell` reicht nicht (siehe „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 24.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.
 
 `legacy/` enthält die Selbsttest-Seite der Version 4.4 (Loop-Guard). Sie passt nicht zu FORGE 5 und bleibt nur zur Dokumentation.
 

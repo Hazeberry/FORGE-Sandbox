@@ -1,6 +1,9 @@
 import {chromium} from 'playwright';import http from 'node:http';import fs from 'node:fs';
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end(fs.readFileSync('dist/FORGE-5.html'))}).listen(0,'127.0.0.1');await new Promise(r=>server.on('listening',r));
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader']});const page=await browser.newPage({viewport:{width:1440,height:960}});const results=[];const errors=[];
+
+// Vollständiges Chromium statt Playwrights headless_shell: Nur dort läuft die Vorschau wie in echten Desktop-Browsern in einem eigenen Prozess.
+// In headless_shell hängt bei einer Endlosschleife der ganze Tab, die Prüfung „Endless DOM loop“ kann dort nicht bestehen.
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chromium'}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader']});const page=await browser.newPage({viewport:{width:1440,height:960}});const results=[];const errors=[];
 // Nur Fehler der App selbst zählen; Fehler im Vorschau-iframe lösen einzelne Prüfungen absichtlich aus.
 await page.addInitScript(()=>{if(self!==top)return;const tell=m=>console.debug('APPFEHLER '+m);addEventListener('error',e=>tell(e.message));addEventListener('unhandledrejection',e=>tell(e.reason))});page.on('console',m=>{if(m.text().startsWith('APPFEHLER '))errors.push(m.text())});
 
