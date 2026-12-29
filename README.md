@@ -1,6 +1,6 @@
 # FORGE 5 – lokaler Code-Arbeitsraum
 
-Ein Editor mit Live-Vorschau für **eigenen** HTML-, CSS- und JavaScript-Code. Alles steckt in einer einzigen Datei (`index.html`, ca. 539 KB, CodeMirror 6 eingebettet). Es gibt keinen Server, keinen API-Key und kein CDN. Gespeichert wird nur im Browser.
+Ein Editor mit Live-Vorschau für **eigenen** HTML-, CSS- und JavaScript-Code. Alles steckt in einer einzigen Datei (`index.html`, ca. 546 KB, CodeMirror 6 eingebettet). Es gibt keinen Server, keinen API-Key und kein CDN. Gespeichert wird nur im Browser.
 
 Live: https://hazeberry.github.io/FORGE-Sandbox/
 
@@ -22,7 +22,7 @@ Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus ve
 
 | Anzeige | Bedeutung |
 |---|---|
-| `datei.html geladen · Start drücken` | Datei ist im Editor, die alte Vorschau wurde entfernt, ausgeführt wurde nichts. `.js`-Dateien schalten auf den Worker-Modus um. |
+| `datei.html geladen · Start drücken` | Datei ist im Editor, die alte Vorschau wurde entfernt, ausgeführt wurde nichts. `.js`-Dateien schalten auf den Worker-Modus um, und dabei bleibt es auch nach dem Neuladen. |
 | `Angezeigt · JavaScript ist aus` | Statischer Modus; die Seite enthält Skripte, die hier nicht laufen. |
 | `Läuft` | DOM: Die Vorschau antwortet auf Anfragen des Editors. Worker: Hauptteil oder Timer sind noch offen. |
 | `Fertig` / `Beendet · Fehler` | Worker: Hauptteil durchgelaufen, keine Timer offen. Andere asynchrone Arbeit (z. B. `crypto.subtle`) erkennt die Anzeige nicht; sie läuft bis zum Zeitlimit weiter. |
@@ -48,18 +48,20 @@ Die Netzwerk-Punkte wurden am 24.12.2026 im vollständigen Chromium 159 gemessen
 **Stabilität**
 - Eine Endlosschleife im DOM-Modus kann den ganzen Tab blockieren. Das hängt vom Browser ab: Im vollständigen Desktop-Chromium (gemessen am 24.12.2026) lief die Vorschau in einem eigenen Prozess, der Editor blieb bedienbar und „Stop“ griff sofort. Ohne diese Site-Isolation hing der ganze Tab, etwa in Playwrights `headless_shell`; dann helfen weder „Stop“ noch die Statusanzeige. Handys und andere Browser sind nicht getestet.
 - Der Worker hat ein festes Zeitlimit von 5 Sekunden (Wanduhr), aber keine Speicherobergrenze. Das Limit beendet auch Skripte mit längeren Timern.
-- Die Konsole ist vom Nutzercode beeinflussbar und kein Prüfprotokoll. Die Ausgabe ist auf 50 Nachrichten pro Sekunde, 4.000 Zeichen pro Nachricht und 200 sichtbare Zeilen begrenzt; ausgelassene Nachrichten werden gezählt und gemeldet. Dasselbe gilt für die Statusanzeige: Code in der Vorschau kann sie fälschen.
+- Die Konsole ist vom Nutzercode beeinflussbar und kein Prüfprotokoll. Die Ausgabe ist auf 50 Nachrichten pro Sekunde, 4.000 Zeichen pro Nachricht und 200 sichtbare Nachrichten begrenzt; ausgelassene Nachrichten werden gezählt und gemeldet. Dasselbe gilt für die Statusanzeige: Code in der Vorschau kann sie fälschen.
 
-**Konsole (Funktionsmängel)**
+**Konsole**
 - Fehlermeldungen nennen Zeile und Spalte im Editor, auch bei Promises und bei Fehlern, die der Code selbst mit `console.error(e)` ausgibt. Lässt sich die Stelle nicht sicher zuordnen, steht keine Zeile da. Bei Skripten, die der Code erst zur Laufzeit einfügt, erscheint höchstens die Zeile, die sie einfügt. Bei Handlern im Attribut (`onclick="…"`) steht „in onclick, bei Zeile 5“; gemeint ist die Zeile, in der das Tag endet. Die Angaben beziehen sich auf den Code beim Start. Gemessen in Chromium.
 - In drei seltenen Fällen kann die Zeile falsch sein: wenn ein zur Laufzeit eingefügtes Skript mit mehr als etwa 1.000 Zeilen einen Text statt eines `Error` wirft, wenn der Code das unsichtbare Zeichen U+2028 oder U+2029 enthält (Chromium zählt es als Zeilenumbruch, der Editor nicht) und bei Handlern im Attribut, die über `innerHTML` entstehen.
-- `console.log` zeigt Map und Set als `{}`. `undefined` erscheint als leerer Text, BigInt als „[Nicht serialisierbar]“.
-- `console.table`, `console.dir`, `console.debug` und `console.assert` werden nicht angezeigt.
+- Objekte und Listen stehen in JSON-Schreibweise da, ohne Klassennamen und höchstens 100 Ebenen tief. Was JSON nicht kennt, erscheint ähnlich wie im Browser: `undefined`, `NaN`, BigInt, Funktionen, Map und Set mit Inhalt, HTML-Elemente als öffnendes Tag. Hinweise von FORGE stehen in eckigen Klammern, etwa `[Kreisbezug]` oder `[Nicht lesbar]`. Zu lange Ausgaben enden mit „…“. Platzhalter wie `%s` und `%d` werden eingesetzt, Farben (`%c`) fallen weg.
+- `console.table` erscheint als Tabelle aus Text, mit höchstens 20 Spalten, 40 Zeichen pro Zelle und so vielen Zeilen, wie in eine Nachricht passen. Was fehlt, steht darunter.
+- `console.clear` hat bewusst keine Wirkung, sonst könnte Code Meldungen von FORGE löschen. Dafür gibt es „Leeren“. `console.trace` nennt nur die Zeile, nicht die ganze Aufrufkette.
 - `alert`, `confirm` und `prompt` öffnen keinen Dialog. Ihr Text erscheint in der Konsole; `confirm` liefert `false`, `prompt` liefert `null`.
 
 **Speicher**
-- Dokument und Verlauf liegen unverschlüsselt in `localStorage` (Schlüssel `forge5-document`, `forge5-history`): bis 1 Mio. Zeichen pro Dokument, bis 20 Schnappschüsse, insgesamt ca. 3 Mio. Zeichen.
+- Dokument und Verlauf liegen unverschlüsselt in `localStorage` (Schlüssel `forge5-document`, `forge5-mode`, `forge5-history`): bis 1 Mio. Zeichen pro Dokument, bis 20 Schnappschüsse, insgesamt ca. 3 Mio. Zeichen.
 - Beim Tippen entsteht höchstens ein Schnappschuss pro Minute. Sind es mehr als 20, wird ausgedünnt: jüngere Stände bleiben dichter, ältere weiter auseinander. Vor einem Überschreiben gesicherte Stände (im Verlauf „gesichert“) gehen zuletzt. „Verlauf leeren“ löscht alle Schnappschüsse, nicht das Dokument.
+- Zum gespeicherten Code und zu jeder Fassung im Verlauf merkt sich FORGE, ob es JavaScript für den Worker ist. Der DOM-Modus wird nicht gemerkt; nach dem Neuladen steht stattdessen der statische Modus da. Fassungen von vor v5.5.0 tragen die Angabe nicht, bei ihnen bleibt der gerade gewählte Modus.
 - Ist der Browserspeicher voll, verlangt „Öffnen“ einen Export des aktuellen Stands und geht danach.
 - Sind mehrere Tabs offen, gewinnt der Tab, in dem zuletzt geändert wurde. Ein Tab ohne eigene Änderung schreibt nichts. Überschreibt ein Tab einen fremden Stand, landet dieser vorher im Verlauf.
 - **Auf GitHub Pages teilt sich FORGE die Origin `hazeberry.github.io` mit allen anderen Seiten desselben Kontos.** Diese Seiten können den gespeicherten Code lesen. Bei eigener (Sub-)Domain wäre das getrennt.
@@ -89,6 +91,14 @@ FORGE 4.4 enthielt eine optionale KI-Analyse mit Anthropic-API-Key. Diese Funkti
 
 CodeMirror 6, lokal gebündelt: Syntaxfarben, Zeilennummern, Faltung, Klammermarkierung, Einrückung, Undo/Redo, Suchen/Ersetzen (inkl. Regex). Strg/⌘+Enter startet, Strg/⌘+F sucht. Escape, dann Tab verlässt den Editor. Schriftgröße, Zeilenumbruch, Vollbild (gleiche Vorschau, gleicher Zustand), mobile Einzelansichten, Import/Export.
 
+Escape verlässt das Vollbild, auch wenn der Fokus in der Vorschau liegt. Hat die eigene Seite gerade einen Dialog offen oder nutzt sie die Taste selbst, geht das vor. Im statischen Modus kommt Escape aus der Vorschau nicht an, weil dort kein Skript läuft; „Verkleinern“ geht immer.
+
+Dateien lassen sich hineinziehen: Auf dem Text werden sie an der Stelle eingefügt, daneben (Leiste, Vorschau, Konsole) wie über „Öffnen“ geladen. Der bisherige Stand liegt dann im Verlauf. Zwei Ausnahmen:
+- Im DOM-Modus gehört die Vorschau der eigenen Seite. Sie bekommt die Datei, wenn sie sie annimmt, sonst passiert nichts.
+- Im statischen Modus zeigt der Browser die Datei in einem neuen Tab, wenn der Mauszeiger von außen direkt in die Vorschau gerät, ohne vorher einen anderen Teil von FORGE zu berühren.
+
+Gemessen am 29.12.2026 in Chromium, das Ziehen nur simuliert.
+
 ## Selbst bauen und prüfen
 
 ```
@@ -99,12 +109,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
-Oben in der App steht die Version, z. B. `v5.4.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+Oben in der App steht die Version, z. B. `v5.5.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
 
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: 658b4b7af8da3f8166f40b25f6d8a28ba2783a4870cc12bc44dd282a4b7ddbad
+SHA256: c65dd7e85e156e78f196a1dc4cc082b8f2398a2665596132671a6da4484eef4b
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Alle Tests brauchen das vollständige Chromium, `headless_shell` reicht nicht (siehe „Netzwerk“ und „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 29.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.
