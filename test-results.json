@@ -222,7 +222,7 @@
       "pass": true
     },
     {
-      "name": "Controls, console and dropped files behave in 37 cases",
+      "name": "Controls, console and dropped files behave in 39 cases",
       "pass": true
     },
     {
@@ -238,7 +238,7 @@
       "pass": true
     },
     {
-      "name": "Scanner stays fast on hostile input (8 ms: <a  + <style>url()",
+      "name": "Scanner stays fast on hostile input (9 ms: <img src=\" + <style>/*)",
       "pass": true
     },
     {
