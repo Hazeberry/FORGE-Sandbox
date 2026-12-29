@@ -67,17 +67,17 @@ sed -i "s/$OLD/$(cut -d' ' -f1 SHA256.txt)/" README.md
 - **Kontrolle ohne Sperren** in `known-limits.mjs`: Kommt eine Probe auch dort nicht an, heißt sie „nicht aussagekräftig“, nicht „dicht“.
 - **Nichts startet automatisch**, auch kein gespeicherter Code. Der DOM-Modus braucht eine Bestätigung.
 - **Ein Tab ohne eigene Änderung speichert nicht.** Sonst überschreibt ein alter Tab den neueren Stand eines anderen.
+- **Fehlerstellen lieber weglassen als raten.** `locator()` in `bridge()` nimmt zuerst den Stacktrace, weil `event.lineno` bei `JSON.parse` eine Zeile im JSON-Text meint. Die 1000 Leerzeilen im Vorspann trennen zur Laufzeit eingefügte Skripte vom Nutzercode. Die eigene Adresse beim Start über `self.location` lesen, nie erst im Fehlerfall über `location`: Eine gleichnamige Variable im Nutzercode ließ sonst im Worker Fehlermeldungen verschwinden.
 - **Der Statuspunkt pulsiert nur, wenn die Vorschau wirklich antwortet.**
 - WebRTC im Vorspann der DOM-Vorschau zu entfernen schließt die Lücke nicht: Ein iframe mit `srcdoc` umgeht es.
 
 ## Offen, nichts davon dringend
 
-1. Fehlermeldungen in der Konsole haben keine Zeilennummer.
-2. „Öffnen“ ist per Tastatur nicht erreichbar (`.file input{display:none}`).
-3. Eine `.js`-Datei ist nach dem Neuladen im HTML-Modus und wird als `.html` exportiert. `test.mjs` verlangt dieses Zurücksetzen derzeit.
-4. `console.log` zeigt Error, Map und Set als `{}`; `console.table`, `dir`, `debug` und `assert` erscheinen nicht.
-5. Eine auf die Vorschau gezogene Datei fängt FORGE nicht ab.
-6. Escape verlässt das Vollbild nicht, wenn der Fokus in der Vorschau liegt.
-7. Einfügen im DOM-Modus setzt die Freigabe nicht zurück.
+1. „Öffnen“ ist per Tastatur nicht erreichbar (`.file input{display:none}`).
+2. Eine `.js`-Datei ist nach dem Neuladen im HTML-Modus und wird als `.html` exportiert. `test.mjs` verlangt dieses Zurücksetzen derzeit.
+3. `console.log` zeigt Map und Set als `{}`; `console.table`, `dir`, `debug` und `assert` erscheinen nicht.
+4. Eine auf die Vorschau gezogene Datei fängt FORGE nicht ab.
+5. Escape verlässt das Vollbild nicht, wenn der Fokus in der Vorschau liegt.
+6. Einfügen im DOM-Modus setzt die Freigabe nicht zurück.
 
 Nicht getestet: Firefox, Safari, echte Handys. Erledigte Punkte hier streichen.

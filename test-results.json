@@ -190,6 +190,10 @@
       "pass": true
     },
     {
+      "name": "Errors name the right line in 29 cases",
+      "pass": true
+    },
+    {
       "name": "Opening a file gives feedback",
       "pass": true
     },
@@ -226,7 +230,7 @@
       "pass": true
     },
     {
-      "name": "Scanner stays fast on hostile input (7 ms: <style> + /**/)",
+      "name": "Scanner stays fast on hostile input (10 ms: <a  + <style>/*)",
       "pass": true
     },
     {
