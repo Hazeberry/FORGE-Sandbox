@@ -78,6 +78,31 @@ await page.click('#run');check('Opening a file resets the DOM permission',await 
 await open('app.js','console.log("aus js")');check('A .js file selects worker mode',await until(/app\.js geladen/)&&await page.inputValue('#mode')==='worker'&&await page.locator('iframe').count()===0);await page.click('#run');check('Opened .js file runs',await until(/^Fertig/)&&/aus js/.test(await logs()));
 await open('gross.html','x'.repeat(1000001));check('Oversized file is refused visibly',await until(/nicht geöffnet/)&&await page.evaluate(()=>document.querySelector('#import').value==='')&&await page.locator('.cm-content').innerText()==='console.log("aus js")');
 
+// DOM-Freigabe: Kommen 20 oder mehr Zeichen am Stück in den Editor, fragt Start neu, egal auf welchem Weg. Tippen und Umstellen darf nicht fragen.
+// „slow“: Die Datei ist erst fertig gelesen, wenn die Rückfrage zum alten Code schon offen ist.
+{const own='<p>eigen</p>\n<script>console.log("EIGEN")<\/script>\n<p>ende</p>',bad='<p>fremd</p><script>console.log("FREMD")<\/script>',wrong=[],url=page.url();
+const put=async(p,text)=>{await p.locator('.cm-content').click();await p.keyboard.press('Control+a');await p.keyboard.insertText(text)},end=async p=>{await p.locator('.cm-content').click();await p.keyboard.press('Control+End')},asks=p=>p.locator('#consent').isVisible();
+const go=async p=>{await p.click('#run');if(await asks(p))await p.click('#consentYes');await p.waitForTimeout(250)},load=(p,text)=>p.setInputFiles('#import',{name:'x.html',mimeType:'text/html',buffer:Buffer.from(text)});
+const fire=(p,type,text,file)=>p.evaluate(([type,text,file])=>{const d=new DataTransfer(),c=document.querySelector('.cm-content'),r=c.getBoundingClientRect(),o={bubbles:true,cancelable:true};if(file)d.items.add(new File([text],'x.html'));else d.setData('text/plain',text);c.dispatchEvent(type==='paste'?new ClipboardEvent(type,{...o,clipboardData:d}):new DragEvent(type,{...o,dataTransfer:d,clientX:r.left+20,clientY:r.top+8}))},[type,text,file]);
+const waiting=async p=>{await p.selectOption('#mode','static');await p.selectOption('#mode','dom')},loaded=async p=>{await p.click('#run');await p.waitForFunction(()=>document.querySelector('.cm-content').innerText.includes('FREMD'))};
+const cases=[
+ [true,'Strg+V',async p=>{await p.evaluate(t=>navigator.clipboard.writeText(t),bad);await end(p);await p.keyboard.press('Control+v')}],[true,'genau 20 Zeichen',async p=>{await end(p);await fire(p,'paste','FREMD'.padEnd(20,'x'))}],
+ [true,'Text hineinziehen',p=>fire(p,'drop',bad)],[true,'Datei hineinziehen',p=>fire(p,'drop',bad,true)],[true,'ohne Einfüge-Ereignis wie bei Handytastaturen',p=>put(p,bad)],
+ [true,'Suchen und Ersetzen',async p=>{await p.click('#search');await p.fill('.cm-search [name=search]','ende');await p.fill('.cm-search [name=replace]',bad);await p.click('.cm-search [name=replaceAll]')}],
+ [true,'Wiederholen',async p=>{await fire(p,'paste',bad);await p.click('#undo');await go(p);await p.click('#clear');await p.click('#redo')}],
+ [true,'Öffnen bei offener Frage',async p=>{await waiting(p);await load(p,bad);await loaded(p)},'slow'],[true,'Öffnen einer kurzen Datei bei offener Frage',async p=>{await waiting(p);await load(p,'FREMD');await loaded(p)},'slow'],
+ [true,'Hineinziehen bei offener Frage',async p=>{await waiting(p);await fire(p,'drop',bad,true);await loaded(p)},'slow'],
+ [false,'60 Zeichen tippen',async p=>{await end(p);await p.keyboard.type('<b>das ist von Hand getippt, Zeichen fuer Zeichen, lang</b>')}],[false,'19 Zeichen einfügen',async p=>{await end(p);await fire(p,'paste','x'.repeat(19))}],
+ [false,'Zeilen einrücken, verschieben, verdoppeln',async p=>{await end(p);await p.keyboard.press('Alt+ArrowUp');await end(p);await p.keyboard.press('Shift+Alt+ArrowDown');await p.keyboard.press('Control+a');await p.keyboard.press('Tab')}],
+ [false,'neue Zeile mit tiefer Einrückung',async p=>{await end(p);await p.keyboard.press('Enter');for(let i=0;i<12;i++)await p.keyboard.press('Tab');await p.keyboard.type('x');await p.keyboard.press('Enter');await p.keyboard.type('y')}]];
+const queue=[...cases];
+await Promise.all([1,2,3,4].map(async()=>{for(let c;(c=queue.shift());){const [want,name,act,slow]=c,ctx=await browser.newContext({permissions:['clipboard-read','clipboard-write']}),p=await ctx.newPage(),out=async()=>(await p.locator('#logs').innerText());
+  if(slow)await p.addInitScript(()=>{const wait=()=>new Promise(r=>setTimeout(r,700)),text=File.prototype.text,read=FileReader.prototype.readAsText;File.prototype.text=async function(){await wait();return text.call(this)};FileReader.prototype.readAsText=function(f){wait().then(()=>read.call(this,f))}});
+  try{await p.goto(url);await p.selectOption('#mode','dom');await put(p,own);await go(p);if(!/EIGEN/.test(await out()))throw Error('eigener Code lief nicht');await p.click('#clear');await act(p);await p.waitForTimeout(100);await p.click(await asks(p)?'#consentYes':'#run');await p.waitForTimeout(300);
+   const asked=await asks(p),ran=/FREMD/.test(await out()),there=(await p.locator('.cm-content').innerText()).includes('FREMD');if(want?!asked||ran||!there:asked||!/EIGEN/.test(await out()))wrong.push(name+(want?there?' startet ohne neue Frage':' kam nicht im Editor an':' fragt unnötig'))}catch(e){wrong.push(name+': '+e.message.split('\n')[0])}
+  await ctx.close()}}));
+check(`New code needs a new permission in ${cases.length} cases`+(wrong.length?': '+wrong.join(' | '):''),wrong.length===0)}
+
 // Zwei Tabs mit demselben Speicher
 {const url=page.url(),ctx=await browser.newContext(),A=await ctx.newPage(),type=async(p,t)=>{await p.locator('.cm-content').click();await p.keyboard.press('Control+a');await p.keyboard.insertText(t);await p.waitForTimeout(500)},stored=p=>p.evaluate(()=>localStorage.getItem('forge5-document'));
 await A.goto(url);await type(A,'ALT');const B=await ctx.newPage();await B.goto(url);await type(B,'NEU 1');await type(B,'NEU 2');check('Other tab is told about the change',/anderen Tab geändert/.test(await A.locator('#save').innerText()));

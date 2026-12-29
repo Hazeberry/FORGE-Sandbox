@@ -14,7 +14,7 @@ Live: https://hazeberry.github.io/FORGE-Sandbox/
 | **JavaScript im Worker** | Berechnungen, Konsolentests | DOM, Speicher, Netzwerk (fetch, XHR, WebSocket, WebRTC) | Rechenlast; nach 5 s wird der Lauf beendet |
 | **HTML + JavaScript** | eigene interaktive Seiten | externe Ressourcen, fetch, eval, Zugriff auf Editor und Speicher | WebRTC, `prerender`, iframes und Navigation erreichen das Netz; eine Endlosschleife kann den Tab blockieren |
 
-Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus verlangt eine ausdrückliche Bestätigung; sie wird nach „Öffnen“, nach dem Wiederherstellen aus dem Verlauf und nach einem Moduswechsel erneut abgefragt. **Bearbeiten und Einfügen setzen sie nicht zurück:** Wer im DOM-Modus fremden Code einfügt und startet, führt ihn ohne neue Rückfrage aus. Ein Moduswechsel stoppt den laufenden Code.
+Es startet nie etwas automatisch, auch kein gespeicherter Code. Der DOM-Modus verlangt eine ausdrückliche Bestätigung; sie wird nach „Öffnen“, nach dem Wiederherstellen aus dem Verlauf und nach einem Moduswechsel erneut abgefragt. Dasselbe gilt, sobald 20 oder mehr Zeichen am Stück in den Editor kommen, egal ob durch Einfügen, Hineinziehen, Ersetzen oder Wiederholen. Ist die Rückfrage dann gerade offen, schließt sie sich, denn sie galt dem alten Code. Tippen, Einrücken und das Verschieben oder Verdoppeln von Zeilen lösen keine Frage aus, eigene längere Stücke beim Einfügen schon. **Das ist eine Erinnerung, kein Schutz:** Fremder Code in Stücken unter 20 Zeichen läuft ohne neue Rückfrage. Gemessen am 29.12.2026 in Chromium, Handytastaturen nur simuliert. Ein Moduswechsel stoppt den laufenden Code.
 
 ## Statusanzeige
 
@@ -99,12 +99,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
-Oben in der App steht die Version, z. B. `v5.3.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+Oben in der App steht die Version, z. B. `v5.4.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
 
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: 2c6859dbcad1071ebe869d09dd3766bd3288a4270af6349b134a659f0e6e32e3
+SHA256: 658b4b7af8da3f8166f40b25f6d8a28ba2783a4870cc12bc44dd282a4b7ddbad
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Alle Tests brauchen das vollständige Chromium, `headless_shell` reicht nicht (siehe „Netzwerk“ und „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 29.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.

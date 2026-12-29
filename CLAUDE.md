@@ -28,7 +28,7 @@ FORGE 5 ist ein Neubau. Acorn, Loop-Guard, Watchdog und KI-Analyse gab es nur bi
 | `security-test.mjs` | Nur Beobachtung, kann nicht rot werden |
 | `legacy/` | Selbsttest von v4.4, nur zur Dokumentation |
 
-In `app.js`: `run()` startet, `bridge()` läuft im iframe und wird als Text eingesetzt (darf nichts von außen benutzen), `show()` und `state()` machen die Statusanzeige, `ping()` erkennt Hänger, `inspect()` und `quiet()` gehören zum HTML-Modus, `save()`, `remember()` und `thin()` zu Speicher und Verlauf.
+In `app.js`: `run()` startet, `bridge()` läuft im iframe und wird als Text eingesetzt (darf nichts von außen benutzen), `show()` und `state()` machen die Statusanzeige, `ping()` erkennt Hänger, `inspect()` und `quiet()` gehören zum HTML-Modus, `save()`, `remember()` und `thin()` zu Speicher und Verlauf, `arrived()` und `revoke()` zur DOM-Freigabe.
 
 ## Bauen und testen
 
@@ -66,6 +66,7 @@ sed -i "s/$OLD/$(cut -d' ' -f1 SHA256.txt)/" README.md
 - **Der HTML-Modus entfernt `<link>`, `<frame>` und iframe-Inhalte** vor der Vorschau. Die CSP allein reicht nicht: Chromium macht vorher schon DNS-Abfrage und TCP-Verbindung.
 - **Kontrolle ohne Sperren** in `known-limits.mjs`: Kommt eine Probe auch dort nicht an, heißt sie „nicht aussagekräftig“, nicht „dicht“.
 - **Nichts startet automatisch**, auch kein gespeicherter Code. Der DOM-Modus braucht eine Bestätigung.
+- **Die DOM-Freigabe verfällt ab 20 Zeichen am Stück.** Gemessen wird die Menge, nicht das Ereignis: Eine Liste wie „paste“ und „drop“ übersieht Handytastaturen, Ersetzen, Wiederholen und Dateien, die erst bei offener Rückfrage fertig gelesen sind. Darum schließt `revoke()` auch die Rückfrage.
 - **Ein Tab ohne eigene Änderung speichert nicht.** Sonst überschreibt ein alter Tab den neueren Stand eines anderen.
 - **Fehlerstellen lieber weglassen als raten.** `locator()` in `bridge()` nimmt zuerst den Stacktrace, weil `event.lineno` bei `JSON.parse` eine Zeile im JSON-Text meint. Die 1000 Leerzeilen im Vorspann trennen zur Laufzeit eingefügte Skripte vom Nutzercode. Die eigene Adresse beim Start über `self.location` lesen, nie erst im Fehlerfall über `location`: Eine gleichnamige Variable im Nutzercode ließ sonst im Worker Fehlermeldungen verschwinden.
 - **Der Statuspunkt pulsiert nur, wenn die Vorschau wirklich antwortet.**
@@ -78,6 +79,5 @@ sed -i "s/$OLD/$(cut -d' ' -f1 SHA256.txt)/" README.md
 3. `console.log` zeigt Map und Set als `{}`; `console.table`, `dir`, `debug` und `assert` erscheinen nicht.
 4. Eine auf die Vorschau gezogene Datei fängt FORGE nicht ab.
 5. Escape verlässt das Vollbild nicht, wenn der Fokus in der Vorschau liegt.
-6. Einfügen im DOM-Modus setzt die Freigabe nicht zurück.
 
 Nicht getestet: Firefox, Safari, echte Handys. Erledigte Punkte hier streichen.

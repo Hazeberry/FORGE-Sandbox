@@ -218,6 +218,10 @@
       "pass": true
     },
     {
+      "name": "New code needs a new permission in 14 cases",
+      "pass": true
+    },
+    {
       "name": "Other tab is told about the change",
       "pass": true
     },
@@ -230,7 +234,7 @@
       "pass": true
     },
     {
-      "name": "Scanner stays fast on hostile input (10 ms: <a  + <style>/*)",
+      "name": "Scanner stays fast on hostile input (8 ms: <img src=\" + <style>)",
       "pass": true
     },
     {
