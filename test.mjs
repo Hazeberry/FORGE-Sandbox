@@ -55,6 +55,21 @@ await run('worker','setTimeout(()=>console.log("spät"),1200);const i=setInterva
 await run('worker','(async()=>{throw new Error("weg")})()');check('Worker promise rejection is shown',await until(/^Beendet · Fehler/)&&/weg/.test(await logs()));
 await run('worker','let = = 1');check('Worker syntax error is shown',await until(/^Beendet · Fehler/)&&/SyntaxError/.test(await logs()));
 
+// Zeilennummern: § markiert die erwartete Stelle, Zeile und Spalte werden daraus berechnet. Ein Text statt § steht für die erwartete Angabe, '' für keine.
+{const cases=[
+ ['dom','Skript mitten in der Seite','<!doctype html>\n<h1>x</h1>\n<script>\nlet a=1;\n  §foo();\n<\/script>'],['dom','erste Zeile','<script>§foo()<\/script>'],['dom','Syntaxfehler','<p>\n<script>\nlet a §b;\n<\/script>'],['dom','Modul','<p>\n<script type=module>\nlet a=1;\n§foo();\n<\/script>'],
+ ['dom','Timer','<script>setTimeout(()=>{\n  §foo()\n},20)<\/script>'],['dom','Promise','<p>\n<script>\nPromise.reject(§new Error("x"))\n<\/script>'],['dom','JSON.parse nennt die Codezeile','<script>\nconst t="{\\n\\n\\nx";\nJSON.§parse(t)\n<\/script>'],
+ ['dom','gefangener Fehler in console.error','<script>\ntry{\n  §foo()\n}catch(e){console.error("gefangen:",e)}<\/script>'],['dom','Zeile 3000','<script>\n'+'0;\n'.repeat(2998)+'§foo()<\/script>'],
+ ['dom','Handler im Attribut','<h1>t</h1>\n<button id=q onclick="foo()">q</button><script>q.click()<\/script>','(in onclick, bei Zeile 2)'],['dom','Handler ruft Funktion','<button id=q onclick="f()">q</button>\n<script>\nfunction f(){\n §foo()}\nq.click()<\/script>'],
+ ['dom','eingefügtes Skript ohne falsche Zeile','<body>\n<script>const s=document.createElement("script");s.textContent="let q=1;\\nsetTimeout(()=>foo())";document.body.append(s)<\/script>',''],['dom','langes eingefügtes Skript ohne falsche Zeile','<body>\n<script>const s=document.createElement("script");s.textContent="\\n".repeat(1029)+"setTimeout(()=>foo())";document.body.append(s)<\/script>'+'\n<p>'.repeat(60),''],['dom','Ablehnung ohne Error','<script>Promise.reject("nur text")<\/script>',''],
+ ['worker','Laufzeitfehler','let a=1;\n  §foo()'],['worker','Syntaxfehler','let a=1;\nlet c §b'],['worker','offene Klammer','if(1){\nlet a','(Zeile 2)'],['worker','Timer','setTimeout(()=>{\n§foo()},10)'],['worker','Promise','\nPromise.reject(§new Error("x"))'],
+ ['worker','JSON.parse nennt die Codezeile','const t="{\\n\\n\\nx";\n\nJSON.§parse(t)'],['worker','console.log(Error)','console.log(§new Error("x"))'],['worker','mit use strict','"use strict";\n\n§foo()']];
+const url=page.url(),wrong=[],queue=[...cases];
+await Promise.all([1,2,3,4].map(async()=>{for(let c;(c=queue.shift());){const [m,name,src,fixed]=c,at=src.indexOf('§'),before=src.slice(0,at),want=fixed??`(Zeile ${before.split('\n').length}, Spalte ${at-before.lastIndexOf('\n')})`,ctx=await browser.newContext(),p=await ctx.newPage();
+  await p.goto(url);await p.selectOption('#mode',m);await p.locator('.cm-content').click();await p.keyboard.press('Control+a');await p.keyboard.insertText(src.replace('§',''));await p.click('#run');if(m==='dom')await p.click('#consentYes');await p.waitForFunction(()=>document.querySelector('#logs').children.length>0,null,{timeout:4000}).catch(()=>{});await p.waitForTimeout(150);
+  const l=(await p.locator('#logs > div').allInnerTexts()).join(' ¶ ');if(want?!l.endsWith(want)||l.includes('¶'):!l||/Zeile/.test(l))wrong.push(`${m} ${name}: erwartet ${want||'keine Angabe'}, war ${l||'nichts'}`);await ctx.close()}}));
+check(`Errors name the right line in ${cases.length} cases`+(wrong.length?': '+wrong.join(' | '):''),wrong.length===0)}
+
 // Datei öffnen
 await run('dom','<p>meins</p>');await open('fremd.html','<script>console.log("FREMD")<\/script>');check('Opening a file gives feedback',await until(/fremd\.html geladen · Start drücken/)&&/fremd\.html geladen/.test(await page.locator('#empty').innerText()));check('Opening a file removes the old preview',await page.locator('iframe').count()===0);
 await page.click('#run');check('Opening a file resets the DOM permission',await page.locator('#consent').isVisible()&&!/FREMD\n?$/.test(await logs()));await page.click('#consentNo');

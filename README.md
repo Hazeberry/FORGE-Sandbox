@@ -51,7 +51,8 @@ Die Netzwerk-Punkte wurden am 24.12.2026 im vollständigen Chromium 159 gemessen
 - Die Konsole ist vom Nutzercode beeinflussbar und kein Prüfprotokoll. Die Ausgabe ist auf 50 Nachrichten pro Sekunde, 4.000 Zeichen pro Nachricht und 200 sichtbare Zeilen begrenzt; ausgelassene Nachrichten werden gezählt und gemeldet. Dasselbe gilt für die Statusanzeige: Code in der Vorschau kann sie fälschen.
 
 **Konsole (Funktionsmängel)**
-- `console.log(new Error("x"))` zeigt `{}`. Dasselbe gilt für Map und Set. `undefined` erscheint als leerer Text, BigInt als „[Nicht serialisierbar]“.
+- Fehlermeldungen nennen Zeile und Spalte im Editor, auch bei Promises und bei Fehlern, die der Code selbst mit `console.error(e)` ausgibt. Lässt sich die Stelle nicht sicher zuordnen, steht keine Zeile da. Bei Skripten, die der Code erst zur Laufzeit einfügt, erscheint höchstens die Zeile, die sie einfügt. Bei Handlern im Attribut (`onclick="…"`) steht „in onclick, bei Zeile 5“; gemeint ist die Zeile, in der das Tag endet. Die Angaben beziehen sich auf den Code beim Start. Gemessen in Chromium.
+- `console.log` zeigt Map und Set als `{}`. `undefined` erscheint als leerer Text, BigInt als „[Nicht serialisierbar]“.
 - `console.table`, `console.dir`, `console.debug` und `console.assert` werden nicht angezeigt.
 - `alert`, `confirm` und `prompt` öffnen keinen Dialog. Ihr Text erscheint in der Konsole; `confirm` liefert `false`, `prompt` liefert `null`.
 
@@ -97,12 +98,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
-Oben in der App steht die Version, z. B. `v5.2.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+Oben in der App steht die Version, z. B. `v5.3.0`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
 
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: e57905b17f7d1eb60f5c2b10378372b5309b2ab67410133feffa43d1efc24587
+SHA256: 658200adef421a73564613d901865b4f825ed65d8dfb1ca47e52a52c3e453de8
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Alle Tests brauchen das vollständige Chromium, `headless_shell` reicht nicht (siehe „Netzwerk“ und „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 24.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.
