@@ -67,7 +67,7 @@ sed -i "s/$OLD/$(cut -d' ' -f1 SHA256.txt)/" README.md
 - **Kontrolle ohne Sperren** in `known-limits.mjs`: Kommt eine Probe auch dort nicht an, heißt sie „nicht aussagekräftig“, nicht „dicht“.
 - **Nichts startet automatisch**, auch kein gespeicherter Code. Der DOM-Modus braucht eine Bestätigung.
 - **Ein Tab ohne eigene Änderung speichert nicht.** Sonst überschreibt ein alter Tab den neueren Stand eines anderen.
-- **Fehlerstellen lieber weglassen als raten.** `locator()` in `bridge()` nimmt zuerst den Stacktrace, weil `event.lineno` bei `JSON.parse` eine Zeile im JSON-Text meint. Die 1000 Leerzeilen im Vorspann trennen zur Laufzeit eingefügte Skripte vom Nutzercode.
+- **Fehlerstellen lieber weglassen als raten.** `locator()` in `bridge()` nimmt zuerst den Stacktrace, weil `event.lineno` bei `JSON.parse` eine Zeile im JSON-Text meint. Die 1000 Leerzeilen im Vorspann trennen zur Laufzeit eingefügte Skripte vom Nutzercode. Die eigene Adresse beim Start über `self.location` lesen, nie erst im Fehlerfall über `location`: Eine gleichnamige Variable im Nutzercode ließ sonst im Worker Fehlermeldungen verschwinden.
 - **Der Statuspunkt pulsiert nur, wenn die Vorschau wirklich antwortet.**
 - WebRTC im Vorspann der DOM-Vorschau zu entfernen schließt die Lücke nicht: Ein iframe mit `srcdoc` umgeht es.
 
