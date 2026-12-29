@@ -64,7 +64,7 @@ Die Netzwerk-Punkte wurden am 24.12.2026 im vollständigen Chromium 159 gemessen
 - Zum gespeicherten Code und zu jeder Fassung im Verlauf merkt sich FORGE, ob es JavaScript für den Worker ist. Der DOM-Modus wird nicht gemerkt; nach dem Neuladen steht stattdessen der statische Modus da. Fassungen von vor v5.5.0 tragen die Angabe nicht, bei ihnen bleibt der gerade gewählte Modus.
 - Ist der Browserspeicher voll, verlangt „Öffnen“ einen Export des aktuellen Stands und geht danach.
 - Sind mehrere Tabs offen, gewinnt der Tab, in dem zuletzt geändert wurde. Ein Tab ohne eigene Änderung schreibt nichts. Überschreibt ein Tab einen fremden Stand, landet dieser vorher im Verlauf.
-- **Auf GitHub Pages teilt sich FORGE die Origin `hazeberry.github.io` mit allen anderen Seiten desselben Kontos.** Diese Seiten können den gespeicherten Code lesen. Bei eigener (Sub-)Domain wäre das getrennt.
+- **Auf GitHub Pages teilt sich FORGE die Origin `hazeberry.github.io` mit allen anderen Seiten desselben Kontos.** Diese Seiten können den gespeicherten Code lesen. Das steht auch in der „Hilfe“. Bei eigener (Sub-)Domain wäre das getrennt.
 - Bei voller Browserablage erscheint eine Fehlermeldung. Der Export ist die zusätzliche Sicherung.
 
 **Hosting**
@@ -85,7 +85,7 @@ Keine Zugangsdaten, Schlüssel oder vertraulichen Inhalte in den Editor einfüge
 
 ## Hinweis zu älteren Versionen
 
-FORGE 4.4 enthielt eine optionale KI-Analyse mit Anthropic-API-Key. Diese Funktion gibt es in FORGE 5 **nicht mehr**. Ein damals gespeicherter Key (`forge_api_key`) bleibt aber im Browser stehen, FORGE 5 liest und löscht ihn nicht. Wer ihn eingegeben hat, entfernt ihn über die Entwicklerwerkzeuge (Anwendung → Lokaler Speicher → `hazeberry.github.io`) oder erzeugt in der Anthropic-Konsole einen neuen Key und widerruft den alten. Ein altes Dokument liegt ebenfalls noch im Browser (Schlüssel `forge_v3_code`), FORGE 5 zeigt es nicht an. Es lässt sich dort über die Entwicklerwerkzeuge herauskopieren.
+FORGE 4.4 enthielt eine optionale KI-Analyse mit Anthropic-API-Key. Diese Funktion gibt es in FORGE 5 **nicht mehr**. Ein damals gespeicherter Key (`forge_api_key`) bleibt aber im Browser stehen, FORGE 5 nutzt ihn nicht und löscht ihn nicht von selbst. Liegt er noch da, steht das oben in der „Hilfe“, samt Knopf zum Löschen; der Key selbst wird nicht angezeigt. Das Löschen entfernt ihn nur aus diesem Browser, deshalb sollte er zusätzlich in der Anthropic-Konsole widerrufen werden. Ein altes Dokument liegt ebenfalls noch im Browser (Schlüssel `forge_v3_code`), FORGE 5 zeigt es nicht an. Es lässt sich dort über die Entwicklerwerkzeuge herauskopieren.
 
 ## Editor
 
@@ -109,12 +109,12 @@ npm run test:security   # ergänzende Beobachtungen
 npm run test:limits     # Netzwerk-Grenzen, siehe oben
 ```
 
-Oben in der App steht die Version, z. B. `v5.5.1`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
+Oben in der App steht die Version, z. B. `v5.5.2`, unter „Hilfe“ (und auf breiten Bildschirmen auch oben) zusätzlich die Build-Kennung. Die Versionsnummer kommt aus `package.json`; fehlt in `template.html` ein Platzhalter, bricht der Build ab. Die Kennung wird beim Bauen aus dem Inhalt berechnet und ändert sich mit jeder Änderung von selbst. So lässt sich erkennen, welcher Stand auf der Live-Seite wirklich läuft.
 
 `index.html` in diesem Repository ist byte-identisch mit dem Build. Der erwartete Hash steht in `SHA256.txt`:
 
 ```
-SHA256: fcb79ea0de73ab2ba94bf4e598ba0b47a06d78524b12a09860c3623dd9125eb7
+SHA256: f1b7eac97059793db2843a4350e9748716374fc0a4a307d73230eb63bcaf9606
 ```
 
 Die Tests brauchen einen Chromium-Browser. Standardmäßig nutzt Playwright seinen eigenen (`npx playwright install chromium`); mit `CHROMIUM_PATH=/pfad/zu/chrome` lässt sich ein anderer angeben. Alle Tests brauchen das vollständige Chromium, `headless_shell` reicht nicht (siehe „Netzwerk“ und „Stabilität“). Eine GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut bei jedem Push und Pull Request neu, vergleicht den Hash und führt alle Tests aus. Die Tests laufen nur in Chromium; für andere Browser gibt es keinen Nachweis. Die mitgelieferten Ergebnisdateien sind Momentaufnahmen und keine Bürgschaft für den aktuellen Stand: `test-results.json` stammt vom 29.12.2026, `security-results.json` von einem früheren Lauf in Chromium 153.0.8010.0.

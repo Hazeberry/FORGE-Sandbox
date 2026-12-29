@@ -1,6 +1,6 @@
 {
   "name": "forge-next",
-  "version": "5.5.1",
+  "version": "5.5.2",
   "description": "FORGE 5 – lokaler Code-Arbeitsraum (Einzeldatei, CodeMirror 6)",
   "scripts": {
     "build": "node build.mjs",
